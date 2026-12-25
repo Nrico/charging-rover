@@ -1,0 +1,26 @@
+partdown 2
+part "Charging nose" {
+  // Drawn in the front cover's place. It goes in from the inside and clicks past two springy sides.
+  material "PETG"
+  color "#ff6f59"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param tip: length = 32.7 in 31..36 "Nose tip from the axle"
+  param strip_w: length = 5 in 4..6 "Metal strip width"
+  // The hollow nose, open at the back for the wires.
+  sketch nose_plan on xy(7.6) { outline = polygon([[-8, -11], [-8, -tip], [8, -tip], [8, -11]], corner: [0, 3, 3, 0]) }
+  nose = extrude(nose_plan, 7.6)
+  sketch hollow_plan on xz(tip - 1.6) { outline = rect(12.8, 4.8, center: [0, 11.4], corner: 0.8) }
+  inside = cut(hollow_plan, depth: tip - 1.6 - 10.5)
+  // Lips above and below that stop it from falling out of the front.
+  sketch lip_plan on xz(18.8) { outline = rect(16, 9.4, center: [0, 11.4]) - rect(12.8, 4.8, center: [0, 11.4]) }
+  lips = extrude(lip_plan, 1.2)
+  // Two slits on each side. The strip tucks in at the front, wraps round the corner and goes in again beside the cover.
+  sketch slit_plan on xy(11.4 + strip_w / 2 + 0.15) {
+    a = rect(4.6, 0.6, center: [7, -22.3]) + rect(0.6, 4, center: [3.9, -tip + 1.2])
+    outline = a + mirror(a, across: y)
+  }
+  slits = cut(slit_plan, depth: strip_w + 0.3)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(nose.back, at: [0, 11.4])
+}

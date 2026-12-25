@@ -1,0 +1,49 @@
+partdown 2
+part "XIAO ESP32-S3 Sense" {
+  // Stands upright in the front cover with its USB socket up. Sizes are from the maker's 3D file.
+  // rough: small parts are left out, and the camera hangs on a ribbon, so it can sit a few mm off.
+  material "FR4" (density: 0.00185 g/mm3)
+  mass 4.5 g
+  color "#4c5057"
+  bought
+  designation "Seeed Studio XIAO ESP32-S3 Sense, without header pins soldered on"
+  // The main board.
+  sketch main_plan on xz(8.8) { outline = rect(17.8, 21, center: [0, 30.1], corner: 2) }
+  main_board = extrude(main_plan, 1.25)
+  // The metal can.
+  sketch can_plan on xz(10) { outline = rect(12.6, 10.6, center: [0, 28.5]) }
+  can = extrude(can_plan, 2)
+  // The plug between the two boards.
+  sketch link_plan on xz(10) { outline = rect(8.6, 3, center: [0, 21.4]) }
+  link = extrude(link_plan, 3.1)
+  // The camera board on top, with its card slot and ribbon socket.
+  sketch upper_plan on xz(12.98) { outline = rect(16.8, 14.7, center: [0, 26.65], corner: 2) }
+  upper_board = extrude(upper_plan, 1.25)
+  sketch ribbon_socket_plan on xz(14.2) { outline = rect(16.2, 4.5, center: [0, 22.5]) }
+  ribbon_socket = extrude(ribbon_socket_plan, 2)
+  sketch card_plan on xz(14.2) { outline = rect(11.2, 5.4, center: [0, 31.2]) }
+  card_slot = extrude(card_plan, 2.6)
+  // The USB-C socket.
+  sketch usb_plan on xy(34.8) { outline = rect(8.94, 3.2, center: [0, -11.5], corner: 1.5) + rect(7, 1.6, center: [0, -10.6]) }
+  usb = extrude(usb_plan, 7.3)
+  sketch mouth_plan on usb.end { outline = rect(8.3, 2.5, center: [0, -11.5], corner: 1.2) }
+  usb_mouth = cut(mouth_plan, depth: 6)
+  // The ribbon and the camera.
+  sketch ribbon_plan on yz(-3) { outline = polygon([[-16, 22], [-16, 24.6], [-17.2, 26.5], [-17.2, 34], [-17, 34], [-17, 26.4], [-15.8, 24.4], [-15.8, 22]]) }
+  ribbon = extrude(ribbon_plan, 6)
+  sketch block_plan on xz(16.7) { outline = rect(8, 8, center: [0, 37], corner: 0.3) }
+  block = extrude(block_plan, 2.4)
+  sketch barrel_plan on xz(19) { outline = circle(d: 7.8, center: [0, 37]) }
+  barrel = extrude(barrel_plan, 2)
+  sketch lens_plan on xz(20.9) { outline = circle(d: 6.4, center: [0, 37]) }
+  lens = extrude(lens_plan, 1.8)
+  sketch glass_plan on lens.end { outline = circle(d: 3, center: [0, 37]) }
+  glass = cut(glass_plan, depth: 0.6)
+  color glass.floor "#5b7fa8"
+  color ribbon "#c98a2b"
+  color usb "#c9ccd1"
+  color can "#a9adb3"
+  color card_slot "#a9adb3"
+  color ribbon_socket "#d8d0bd"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,67 @@
+partdown 2
+assembly "Self-charging camera rover" {
+  // How far the rover stands from the dock. 0 is parked and charging.
+  param away: length = 60 in 0..150 "Distance from the dock"
+  // Set this to 1.1 with a distance of 0, to see the rover standing on the dock's plate.
+  param lift: length = 0 in 0..1.1 "Height on the dock"
+  use chassis = part("chassis.part")
+  use cover = part("cover.part")
+  use eye = part("eye.part")
+  use nose = part("nose.part")
+  use strip_right = part("nose_strip.part")
+  use strip_left = part("nose_strip.part", mirror: yz)
+  use board = part("board.part")
+  use battery = part("battery.part")
+  use switch = part("switch.part")
+  use servo_right = part("servo.part")
+  use servo_left = part("servo.part")
+  use horn_right = part("horn.part")
+  use horn_left = part("horn.part")
+  use screw_right = part("screw.part")
+  use screw_left = part("screw.part")
+  use wheel_right = part("wheel.part")
+  use wheel_left = part("wheel.part")
+  use tyre_right = part("tyre.part")
+  use tyre_left = part("tyre.part")
+  use tray = part("dock_tray.part")
+  use lid = part("dock_lid.part")
+  use marker = part("marker.part")
+  use dock_strip_right = part("dock_strip.part")
+  use dock_strip_left = part("dock_strip.part", mirror: yz)
+  use foot_front = part("foot.part")
+  use foot_left = part("foot.part")
+  use foot_right = part("foot.part")
+
+  // The rover's shell, and what clicks into it.
+  joint cover_on = fixed(chassis.origin_seat, cover.origin_seat, same_way: true)
+  joint eye_in = fixed(cover.origin_seat, eye.origin_seat, same_way: true)
+  joint nose_in = fixed(cover.origin_seat, nose.origin_seat, same_way: true)
+  joint strip_right_on = fixed(nose.origin_seat, strip_right.origin_seat, same_way: true)
+  joint strip_left_on = fixed(nose.origin_seat, strip_left.origin_seat, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0]))
+  joint board_in = fixed(cover.origin_seat, board.origin_seat, same_way: true)
+  joint battery_in = fixed(chassis.origin_seat, battery.origin_seat, same_way: true)
+  joint switch_in = fixed(chassis.origin_seat, switch.origin_seat, same_way: true)
+  joint servo_right_in = fixed(chassis.servo_r, servo_right.base, same_way: true)
+  joint servo_left_in = fixed(chassis.servo_l, servo_left.base, same_way: true)
+  // The two wheels turn on the servos.
+  joint right_wheel = revolute(servo_right.drive, horn_right.bore_end, same_way: true)
+  joint left_wheel = revolute(servo_left.drive, horn_left.bore_end, same_way: true)
+  joint wheel_right_on = fixed(horn_right.face, wheel_right.horn_face, same_way: true)
+  joint wheel_left_on = fixed(horn_left.face, wheel_left.horn_face, same_way: true)
+  joint screw_right_in = fixed(wheel_right.screw_seat, screw_right.seat, same_way: true)
+  joint screw_left_in = fixed(wheel_left.screw_seat, screw_left.seat, same_way: true)
+  joint tyre_right_on = fixed(wheel_right.tyre_seat, tyre_right.middle, same_way: true)
+  joint tyre_left_on = fixed(wheel_left.tyre_seat, tyre_left.middle, same_way: true)
+  // The dock stands on the same floor, in front.
+  joint dock_place = fixed(chassis.origin_seat, tray.origin_seat, same_way: true, offset_a: place(origin: [0, -away, -lift], z: [0, 0, 1], x: [1, 0, 0]))
+  joint lid_on = fixed(tray.origin_seat, lid.origin_seat, same_way: true, offset_a: place(origin: [0, 0, 4.5], z: [0, 0, 1], x: [1, 0, 0]))
+  joint marker_on = fixed(lid.origin_seat, marker.origin_seat, same_way: true)
+  joint dock_strip_right_on = fixed(tray.origin_seat, dock_strip_right.origin_seat, same_way: true, offset_a: place(origin: [0, 0, 1.1], z: [0, 0, 1], x: [1, 0, 0]))
+  joint dock_strip_left_on = fixed(tray.origin_seat, dock_strip_left.origin_seat, same_way: true, offset_a: place(origin: [0, 0, 1.1], z: [0, 0, 1], x: [-1, 0, 0]))
+  joint foot_front_on = fixed(tray.foot_front, foot_front.seat, same_way: true)
+  joint foot_left_on = fixed(tray.foot_left, foot_left.seat, same_way: true)
+  joint foot_right_on = fixed(tray.foot_right, foot_right.seat, same_way: true)
+  // The horns' own screws bite into the servos' shafts.
+  fit right_thread = threaded(screw_right, servo_right)
+  fit left_thread = threaded(screw_left, servo_left)
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Battery" {
+  // Stands behind the servos with its wires at the top.
+  material "LiPo cell" (density: 0.0019 g/mm3)
+  mass 10 g
+  color "#b9c2cc"
+  bought
+  designation "3.7 V LiPo cell with its own protection circuit, 503035, 500 mAh"
+  param thick: length = 5.2 in 3..5.6 "Thickness"
+  sketch cell_plan on xz(-6.9 - thick) { outline = rect(30, 35, center: [0, 23.5], corner: 1.5) }
+  cell = extrude(cell_plan, thick)
+  soft = fillet(edges(cell.start + cell.end, cell.sides), 1)
+  color cell.top "#e0b94a"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

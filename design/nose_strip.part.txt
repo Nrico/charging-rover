@@ -1,0 +1,16 @@
+partdown 2
+part "Nose contact strip" {
+  // Bent by hand round the nose's corner. A wire is soldered to its inner end.
+  material "Nickel" (density: 0.0089 g/mm3)
+  color "#c9ccd1"
+  bought
+  designation "Nickel strip 5 x 0.15 mm, about 25 mm long"
+  param tip: length = 32.7 in 31..36 "Nose tip from the axle"
+  let t = 0.15
+  let o = 0.1
+  sketch run_plan on xy(8.9) {
+    outline = stroke([3.9, -tip + 3], line([3.9, -tip - o]), line([5, -tip - o]), arc([8 + o, -tip + 3], center: [5, -tip + 3], way: ccw), line([8 + o, -22.3]), line([5, -22.3]), width: t)
+  }
+  strip = extrude(run_plan, 5)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

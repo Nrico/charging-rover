@@ -1,0 +1,13 @@
+partdown 2
+part "Tyre" {
+  // Drawn stretched on the wheel.
+  material "Nitrile rubber" (density: 0.0012 g/mm3)
+  color "#5d6066"
+  bought
+  designation "O-ring, 40 mm inside x 3 mm thick, nitrile"
+  param wheel_d: length = 46.8 in 44..52 "Diameter over the tyre"
+  param tyre_t: length = 2.95 in 2..4 "Thickness when stretched"
+  sketch ring_plan on xz { outline = circle(d: tyre_t, center: [(wheel_d - tyre_t) / 2, 0]) }
+  ring = revolve(ring_plan, axis: y)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

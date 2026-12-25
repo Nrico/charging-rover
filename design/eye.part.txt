@@ -1,0 +1,37 @@
+partdown 2
+part "Eye" {
+  // Drawn in the front cover's place. Push it straight in from the inside until its two legs click.
+  material "PETG"
+  color "#ff6f59"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param lens_d: length = 8.3 in 6.5..9 "Hole for the lens"
+  // Fits the largest camera that these boards ship with, 8.5 mm square. Pad an 8 mm one with thin foam.
+  param cam: length = 8.8 in 8..9.5 "Pocket for the camera block"
+  // The disc that rests against the inside of the cover. Its two corners are cut away to pass the ribs under the roof.
+  sketch disc_plan on xz(18.7) {
+    disc = circle(d: 17, center: [0, 37])
+    notch = rect(4, 8, center: [8.9, 45.1])
+    outline = disc + rect(20.4, 4.6, center: [0, 37]) - notch - mirror(notch, across: y)
+  }
+  disc = extrude(disc_plan, 1.3)
+  // Two legs that reach back to the cover's springy sides.
+  sketch leg_plan on xz(11.5) { l = rect(1, 4.6, center: [9.7, 37])
+    outline = l + mirror(l, across: y) }
+  legs = extrude(leg_plan, 8)
+  // The ring that shows outside and keeps knocks off the lens.
+  sketch ring_plan on xz(19.8) { outline = circle(d: 16, center: [0, 37]) }
+  ring = extrude(ring_plan, 4.4)
+  soft_ring = fillet(edges(ring.end, ring.sides), 1.2)
+  // Three sides round the camera block. Its ribbon leaves through the open bottom.
+  sketch collar_plan on xz(17.5) { outline = rect(cam + 2.4, cam + 2.4, center: [0, 37], corner: 1.2) }
+  collar = extrude(collar_plan, 1.4)
+  sketch pocket_plan on xz(17.5) { outline = rect(cam, cam + 6, center: [0, 34], corner: 0.4) }
+  pocket = cut(pocket_plan, depth: 1.7, from: -1.7)
+  // The hole that the lens looks through.
+  sketch lens_plan on ring.end { outline = circle(d: lens_d, center: [0, 37]) }
+  lens_hole = cut(lens_plan)
+  flare = chamfer(edges(ring.end, lens_hole), 1.6)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring.end, at: [0, 37])
+}

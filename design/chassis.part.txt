@@ -1,0 +1,80 @@
+partdown 2
+part "Rear body" {
+  // Origin is on the floor under the wheels' axle. The front is toward -Y.
+  material "PETG"
+  color "#f3ead9"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param half_w: length = 25.6 in 25.6..30 "Half the body's width"
+  param low: length = 4 in 3..6 "Ground clearance"
+  param high: length = 48 in 48..56 "Top of the body"
+  param back: length = 14.2 in 14.2..20 "Back of the body"
+  param wall: length = 1.6 in 1.2..2 "Wall"
+  let axle = 23.4
+  let seam = -6.6
+  let roof = high - wall
+  let floor = low + wall
+  // The rounded shell, closed at the back.
+  sketch shell_plan on xz(-back) { outline = rect(2 * half_w, high - low, center: [0, (high + low) / 2], corner: 8) }
+  body = extrude(shell_plan, back - seam)
+  soft_back = fillet(edges(body.start, body.sides), 3)
+  hollow = shell(open: body.end, wall: wall)
+  // Pedestals under the servos' lower ears. The battery stands between them.
+  sketch low_pedestal_plan on xy(floor - 0.3) {
+    a = rect(6.1, 12.6, center: [18.15, -0.1]) + rect(4.9, 6.7, center: [18.15, 9.45])
+    outline = a + mirror(a, across: y)
+  }
+  low_pedestals = extrude(low_pedestal_plan, 12.6 - floor + 0.3)
+  // Slots that the lower ears slide into from the front.
+  sketch low_slot_plan on xy(12.4) {
+    a = rect(6.1, 12.6, center: [18.15, -0.1]) + rect(4.9, 6.7, center: [18.15, 9.45]) - rect(2.9, 14, center: [18.15, -0.8])
+    outline = a + mirror(a, across: y)
+  }
+  low_slots = extrude(low_slot_plan, 4.8)
+  // The same for the upper ears, hanging from the roof.
+  sketch high_pedestal_plan on xy(45.2) {
+    a = rect(6.1, 12.6, center: [18.15, -0.1]) + rect(4.9, 6.7, center: [18.15, 9.45])
+    outline = a + mirror(a, across: y)
+  }
+  high_pedestals = extrude(high_pedestal_plan, roof - 45.2 + 0.3)
+  sketch high_slot_plan on xy(40.6) {
+    a = rect(6.1, 12.6, center: [18.15, -0.1]) + rect(4.9, 6.7, center: [18.15, 9.45]) - rect(2.9, 14, center: [18.15, -0.8])
+    outline = a + mirror(a, across: y)
+  }
+  high_slots = extrude(high_slot_plan, 4.8)
+  // The servos' round housings slide back through these side slots.
+  sketch side_slot_plan on yz { outline = rect(18, 15.8, center: [-2.8, axle + 1.75], corner: [0, 3, 3, 0]) }
+  side_slots = cut(side_slot_plan)
+  // Windows that the cover's hooks click into. Press a hook in here to open the body.
+  sketch window_plan on xy { w = rect(4.8, 3.2, center: [12.5, -1.6])
+    outline = w + mirror(w, across: y) }
+  windows = cut(window_plan)
+  // A cradle for the power switch, which slides in from the front with its slider pointing down.
+  // rough: sized from sellers' listings of the switch. Measure yours before you print.
+  param switch_gap: length = 0.2 in 0..0.5 "Room round the switch"
+  let grip = 6.35 + switch_gap
+  sketch cradle_plan on yz(4.4) { outline = polygon([[seam, floor - 0.4], [seam, 15.1], [0.6, 15.1], [6.2, 5.4], [6.2, floor - 0.4]]) }
+  cradle = extrude(cradle_plan, 5.2)
+  cradle_left = mirror(cradle, across: yz)
+  sketch cradle_back_plan on yz { outline = polygon([[3.3 + switch_gap, floor - 0.4], [3.3 + switch_gap, 10], [6.2, 5.4], [6.2, floor - 0.4]]) }
+  cradle_back = extrude(cradle_back_plan, 4.6, both: true)
+  sketch channel_plan on xz(-3.3 - switch_gap) { outline = rect(2 * grip, 6.35 + 1.5 * switch_gap, center: [0, 7.1 + (6.35 + 1.5 * switch_gap) / 2]) + rect(11.2, 4, center: [0, 14.7]) }
+  channel = cut(channel_plan, depth: 14, from: -14)
+  // The slot that the slider shows through.
+  sketch slider_slot_plan on xy(floor + 0.1) { outline = rect(8.4, 1.8 - seam, center: [0, (1.8 + seam) / 2]) }
+  slider_slot = cut(slider_slot_plan, depth: 3)
+  // Marks beside it. I is on, and O is off.
+  sketch mark_plan on xy(low) { outline = rect(0.9, 3.6, center: [-7.2, 0]) + circle(d: 4, center: [7.2, 0]) - circle(d: 2.4, center: [7.2, 0]) }
+  marks = cut(mark_plan, depth: 0.5, from: -0.5)
+  // Slots that let warm air out above the battery.
+  sketch vent_plan on body.start { outline = repeat(slot(from: [0, 39.5], to: [0, 42.5], width: 1.8), at: row(from: [-10, 0], to: [10, 0], count: 5)) }
+  vents = cut(vent_plan, depth: 3)
+  // Two small skids just off the floor. They are meant to stop the rover from rearing up when it starts or docks.
+  sketch skid_plan on xz(-10.8) { half = path([12, low + 0.8], line([12, 0.6]), arc([15.4, low], center: [12, low], way: ccw), line([15.4, low + 0.8])) }
+  skid = revolve(skid_plan, axis: y, at: 12)
+  skid_left = mirror(skid, across: yz)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame servo_r = place(origin: [1, 0, axle], z: [1, 0, 0], x: [0, 0, 1])
+  frame servo_l = place(origin: [-1, 0, axle], z: [-1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(body.start, at: [0, 0])
+}

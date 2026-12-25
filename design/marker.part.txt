@@ -1,0 +1,18 @@
+partdown 2
+part "Marker card" {
+  // A placeholder pattern. Print the marker that your own code looks for, at this size.
+  material "Paper" (density: 0.0008 g/mm3)
+  color "#ffffff"
+  bought
+  designation "Marker printed on 0.3 mm card, 30 x 30 mm"
+  param card: length = 30 in 24..32 "Card size"
+  let u = card / 8
+  sketch card_plan on xz(51.9) { outline = rect(card, card, center: [0, 33.6]) }
+  sheet = extrude(card_plan, 0.3, down: true)
+  sketch ink_plan on sheet.end {
+    outline = rect(6 * u, 6 * u, center: [0, 33.6]) - rect(2 * u, u, center: [-u, 33.6 + 1.5 * u]) - rect(u, 2 * u, center: [1.5 * u, 33.6]) - rect(u, u, center: [-1.5 * u, 33.6 - 1.5 * u])
+  }
+  ink = extrude(ink_plan, 0.05)
+  color ink "#5a5a5a"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,64 @@
+partdown 2
+part "Dock tray" {
+  // Drawn as it stands when the rover is parked in it. The rover comes in from +Y.
+  material "PETG"
+  color "#f3ead9"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  // How far each spring finger reaches into the nose's path. More presses harder and is harder to drive into.
+  param press: length = 0.5 in 0..1.2 "Finger press"
+  param finger_t: length = 0.8 in 0.8..1.2 "Finger thickness"
+  // Face of the metal strip on the nose, plus the strip on the finger.
+  let crest = 8.18 + 0.17 - press + finger_t / 2
+  // The dock's underside, held just off the floor by its rubber pads.
+  let bed = 0.3
+  let top = 20.5
+  // The plate that the rover's wheels stand on. Thinner is easier to climb.
+  param plate_t: length = 0.8 in 0.6..1.6 "Wheel plate thickness"
+  // The base, open below each finger so the fingers can swing.
+  sketch base_plan on xy(bed) {
+    slots = rect(8.4, 22.7, center: [11.2, -33.85])
+    outline = rect(42, 32, center: [0, -39], corner: 2) - slots - mirror(slots, across: y)
+  }
+  base = extrude(base_plan, 2.5)
+  // The wheel plate. The rover's own weight is meant to hold the dock still while its nose pushes in.
+  sketch plate_plan on xy(bed) {
+    slots = rect(8.4, 22.7, center: [11.2, -33.85])
+    outline = polygon([[-20, -49], [-36, -33], [-36, 28], [36, 28], [36, -33], [20, -49]]) - slots - mirror(slots, across: y)
+  }
+  plate = extrude(plate_plan, plate_t)
+  // The sloped lip that the skids and wheels climb.
+  sketch lip_plan on yz(-40) { outline = polygon([[22, bed + plate_t], [28, bed + 0.2], [29, bed + 0.2], [29, bed + 3], [22, bed + 3]]) }
+  lip = cut(lip_plan, depth: 80, from: -80)
+  // The side and rear walls.
+  sketch wall_plan on xy(bed) {
+    outline = rect(42, 32, center: [0, -39], corner: 2) - rect(38.8, 40, center: [0, -33.4], corner: 0.5)
+  }
+  walls = extrude(wall_plan, top - bed)
+  // The two spring fingers. They stand on the print bed and touch the tray only at their rear ends.
+  sketch finger_plan on xy(bed) {
+    f = stroke([12.6, -49.5], line([12.6, -47]), spline(points: [[crest + 1.2, -34], [crest, -28], [crest + 3.4, -23.6]]), width: finger_t)
+    foot = rect(3.4, 4, center: [12.6, -49.6], corner: 0.6)
+    outline = f + foot + mirror(f + foot, across: y)
+  }
+  fingers = extrude(finger_plan, 16.7)
+  // The stop that the nose comes to rest against.
+  sketch stop_plan on xy(bed) { outline = rect(9, 1.8, center: [0, -33.9]) + rect(1.8, 6, center: [0, -37]) }
+  stop = extrude(stop_plan, 14.5)
+  // Windows that the lid's tabs click into. Press the tabs in here to take the lid off.
+  sketch window_plan on yz { outline = rect(5, 3, center: [-40, 12.3]) + rect(5, 3, center: [-28, 12.3]) }
+  windows = cut(window_plan)
+  // The way out for the cable, and two posts that the cable bends round so a tug can't reach the solder.
+  sketch cable_plan on xz(56) { outline = slot(from: [0, 5], to: [0, 20], width: 4) }
+  cable_way = cut(cable_plan, depth: 3)
+  sketch post_plan on xy(bed) { outline = circle(d: 4, center: [-3.6, -47.5]) + circle(d: 4, center: [3.6, -43]) }
+  posts = extrude(post_plan, 11)
+  // Shallow seats for three stick-on rubber pads.
+  sketch foot_plan on xy(bed + 1.7) { outline = repeat(circle(d: 8.4), at: [[0, -28], [-15.4, -50], [15.4, -50]]) }
+  foot_seats = cut(foot_plan, depth: 1.7)
+  frame foot_front = place(origin: [0, -28, bed + 1.7], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_left = place(origin: [-15.4, -50, bed + 1.7], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_right = place(origin: [15.4, -50, bed + 1.7], z: [0, 0, 1], x: [1, 0, 0])
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(base.bottom, at: [0, -39])
+}

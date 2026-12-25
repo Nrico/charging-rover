@@ -1,0 +1,89 @@
+partdown 2
+part "Front cover" {
+  // Drawn in the rear body's place, so both share one origin.
+  material "PETG"
+  color "#f3ead9"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param half_w: length = 25.6 in 25.6..30 "Half the body's width"
+  param low: length = 4 in 3..6 "Ground clearance"
+  param high: length = 48 in 48..56 "Top of the body"
+  param wall: length = 1.6 in 1.2..2 "Wall"
+  // The step on each body hook. More holds tighter and is harder to click.
+  param catch: length = 0.9 in 0.5..1.2 "Hook catch"
+  // Room beside the camera board. More makes it easier to push in.
+  param board_gap: length = 0.2 in 0..0.5 "Room beside the board"
+  let axle = 23.4
+  let inner = half_w - wall
+  let roof = high - wall
+  let floor = low + wall
+  let front = 21.7
+  let face = front - wall
+  let grip = 8.9 + board_gap
+  // The rounded shell, closed at the front.
+  sketch shell_plan on xz(6.6) { outline = rect(2 * half_w, high - low, center: [0, (high + low) / 2], corner: 8) }
+  body = extrude(shell_plan, front - 6.6)
+  soft_front = fillet(edges(body.end, body.sides), 3)
+  hollow = shell(open: body.start, wall: wall)
+  // Openings for the eye and the nose, which both go in from the inside.
+  sketch opening_plan on xz(front) {
+    eye = circle(d: 16.4, center: [0, 37])
+    nose = rect(16.7, 8, center: [0, 11.4], corner: 0.3)
+  }
+  openings = cut(opening_plan, depth: 4)
+  // A slot in the roof for a USB-C plug.
+  sketch usb_plan on xy(high) { outline = rect(12.8, 7.3, center: [0, -11.25], corner: 2.5) }
+  usb_slot = cut(usb_plan, depth: 3)
+  // Two springy sides that click behind the eye's legs.
+  sketch eye_clip_plan on xy(34.5) {
+    c = polygon([[11.4, -face - 0.4], [10.4, -face - 0.4], [10.4, -11.4], [9.95, -11.2], [9.95, -10.9], [10.6, -9.6], [11.4, -9.6]])
+    outline = c + mirror(c, across: y)
+  }
+  eye_clips = extrude(eye_clip_plan, 5)
+  // Two springy sides that the camera board clicks between.
+  sketch board_clip_plan on xy(21.5) {
+    c = polygon([[10.1, -face - 0.4], [8.6, -face - 0.4], [8.6, -10.15], [grip, -10.15], [grip, -8.65], [8.45, -8.5], [8.45, -8.2], [9.1, -7.2], [10.1, -7.2]])
+    outline = c + mirror(c, across: y)
+  }
+  board_clips = extrude(board_clip_plan, 10)
+  // A shelf under the board that takes the push of the USB plug.
+  sketch shelf_plan on yz { outline = polygon([[-face - 0.4, 16.2], [-face + 2, 16.2], [-8.7, 17], [-8.7, 19.2], [-face - 0.4, 19.2]]) }
+  shelf = extrude(shelf_plan, 14, both: true)
+  // Two ribs over the board that take the pull of the USB plug.
+  sketch rib_plan on yz(7.1) { outline = polygon([[-16.4, roof + 0.4], [-10.3, 41.5], [-8.8, 41.5], [-8.8, roof + 0.4]]) }
+  top_rib = extrude(rib_plan, 1.7)
+  top_rib_left = mirror(top_rib, across: yz)
+  // Two springy sides that click behind the nose.
+  sketch nose_clip_plan on xy(8.4) {
+    c = polygon([[9.4, -face - 0.4], [8.35, -face - 0.4], [8.35, -10.9], [7.65, -10.7], [7.65, -10.4], [8.3, -9.4], [9.4, -9.4]])
+    outline = c + mirror(c, across: y)
+  }
+  nose_clips = extrude(nose_clip_plan, 6.2)
+  // Four springy hooks, long so that they bend gently.
+  sketch hook_plan on yz(10.5) {
+    top_hook = polygon([[-face - 0.4, roof - 0.6], [-face - 0.4, roof - 2], [0.4, roof - 2], [0.4, roof - 1], [-1.2, roof + catch], [-3, roof + catch], [-3, roof - 0.6]])
+    low_hook = polygon([[-face - 0.4, floor + 0.6], [-face - 0.4, floor + 2], [0.4, floor + 2], [0.4, floor + 1], [-1.2, floor - catch], [-3, floor - catch], [-3, floor + 0.6]])
+  }
+  hooks = extrude(hook_plan, 4)
+  hooks_left = mirror(hooks, across: yz)
+  // Short tongues that hold the servos' round housings back.
+  sketch tongue_plan on yz(inner) { outline = rect(1.4, 15.3, center: [-6.8, axle + 1.75]) }
+  tongue = extrude(tongue_plan, wall)
+  tongue_left = mirror(tongue, across: yz)
+  // Guides that keep the two halves in line.
+  sketch guide_plan on xy(12.3) { g = polygon([[inner + 0.4, -14], [inner - 0.2, -14], [inner - 1.6, -12.6], [inner - 1.6, -2.4], [inner - 0.8, -1.6], [inner - 0.2, -2.2], [inner - 0.2, -6.7], [inner + 0.4, -6.7]])
+    outline = g + mirror(g, across: y) }
+  guides = extrude(guide_plan, 4)
+  // Two round skids for the front to glide on.
+  sketch skid_plan on xz(15.6) { half = path([12, low + 0.8], line([12, 0]), arc([16, low], center: [12, low], way: ccw), line([16, low + 0.8])) }
+  skid = revolve(skid_plan, axis: y, at: 12)
+  skid_left = mirror(skid, across: yz)
+  // A tongue that fills the front of the switch's slot and holds the switch in.
+  sketch switch_stop_plan on yz { outline = polygon([[-9.4, floor - 0.4], [-3.5, 11.2], [-3.5, floor + 0.2], [-1.8, floor + 0.2], [-1.8, low], [-7, low], [-9.4, low + 0.4]]) }
+  switch_stop = extrude(switch_stop_plan, 4, both: true)
+  // Slots in the floor that let cool air in under the board.
+  sketch vent_plan on xy(low) { outline = repeat(slot(from: [0, -16], to: [0, -11.5], width: 1.8), at: row(from: [-6, 0], to: [6, 0], count: 4)) }
+  vents = cut(vent_plan, depth: 2, from: -2)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.end, at: [0, 0])
+}

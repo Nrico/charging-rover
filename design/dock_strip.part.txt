@@ -1,0 +1,18 @@
+partdown 2
+part "Dock contact strip" {
+  // Lies along the inside of a spring finger and folds round its tip. A wire is soldered to its rear end.
+  material "Nickel" (density: 0.0089 g/mm3)
+  color "#c9ccd1"
+  bought
+  designation "Nickel strip 8 x 0.15 mm, about 32 mm long"
+  param press: length = 0.5 in 0..1.2 "Finger press"
+  param finger_t: length = 0.8 in 0.8..1.2 "Finger thickness"
+  let t = 0.15
+  let crest = 8.18 + 0.17 - press + finger_t / 2
+  let o = finger_t / 2 + t / 2 + 0.02
+  sketch run_plan on xy(7.4) {
+    outline = stroke([12.6 - o, -46.8], spline(points: [[crest + 1.2 - o * 0.99, -34], [crest - o, -28], [crest + 3.4 - o * 0.72, -23.6 + o * 0.7]]), width: t)
+  }
+  strip = extrude(run_plan, 8)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

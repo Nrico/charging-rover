@@ -1,0 +1,18 @@
+partdown 2
+part "Self-tapping screw" {
+  // Origin is under the head, and the shank runs down.
+  material "1018 steel"
+  color "#a9adb3"
+  bought
+  designation "M2 x {long} self-tapping screw for plastic, pan head"
+  param long: length = 8 in 3..16 "Length"
+  param head: length = 3.7 in 3..5 "Head diameter"
+  sketch head_plan on xy { outline = circle(d: head) }
+  cap = extrude(head_plan, 1.3)
+  sketch slot_plan on cap.top { cross = rect(2.2, 0.5) + rect(0.5, 2.2) }
+  drive = cut(slot_plan, depth: 0.6)
+  sketch shank_plan on xy { outline = circle(d: 1.95) }
+  shank = extrude(shank_plan, long, down: true)
+  tip = chamfer(edges(shank.end, shank.sides), 0.7)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

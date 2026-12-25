@@ -1,0 +1,33 @@
+partdown 2
+part "Dock lid" {
+  // The assembly sets it on the tray. It covers the wires and carries the marker that the camera looks for.
+  material "PETG"
+  color "#ff6f59"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param card: length = 30 in 24..32 "Marker card size"
+  let rear = 55
+  // The plate over the tray.
+  sketch plate_plan on xy(16.05) { outline = rect(42, 32, center: [0, -39], corner: [0, 0, 2, 2]) }
+  plate = extrude(plate_plan, 1.6)
+  // A slope under the front edge, so a nose that rides high slides in below it.
+  sketch lead_plan on yz(-22) { outline = polygon([[-24.2, 16], [-22, 17.4], [-22, 16]]) }
+  lead_in = cut(lead_plan, depth: 44, from: -44)
+  // The upright marker panel.
+  sketch panel_plan on xz(rear) { outline = rect(42, 34.4, center: [0, 33.25], corner: [0, 0, 5, 5]) }
+  panel = extrude(panel_plan, 2.6, down: true)
+  // A shallow seat for the printed marker card.
+  sketch card_plan on panel.end { outline = rect(card + 0.4, card + 0.4, center: [0, 33.6]) }
+  card_seat = cut(card_plan, depth: 0.5)
+  // Four springy tabs that click into the tray. Their slanted edges print without supports.
+  sketch tab_plan on yz(18) {
+    outline = polygon([[-52.4, 16.4], [-42, 6], [-38, 6], [-38, 16.4]]) + polygon([[-40.4, 16.4], [-30, 6], [-26, 6], [-26, 16.4]])
+  }
+  tabs = extrude(tab_plan, 1.1)
+  sketch catch_plan on xz(26) { outline = polygon([[19, 9.1], [19.1, 9.1], [19.8, 8.6], [19.8, 8], [19.1, 6.4], [19, 6.4]]) }
+  catches = extrude(catch_plan, 4)
+  more_catches = extrude(catch_plan, 4, from: 12)
+  tabs_left = mirror(tabs + catches + more_catches, across: yz)
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(panel.start, at: [0, 33])
+}

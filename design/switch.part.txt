@@ -1,0 +1,22 @@
+partdown 2
+part "Power switch" {
+  // Lies in the floor of the rear body with its slider pointing down. Drawn in the body's place.
+  // rough: the body size and slider height come from sellers' listings, and the slider's width and pins are typical ones.
+  material "Glass-filled nylon" (density: 0.0014 g/mm3)
+  mass 1.5 g
+  color "#5a5e66"
+  bought
+  designation "C&K 1101M2S3CQE2 slide switch, SPDT, 6 A 28 V DC"
+  // Which end the slider is at. 1 is on, 0 is off.
+  param slid: count = 1 in 0..1 "Slider at the I mark"
+  sketch body_plan on xy(7.1) { outline = rect(12.7, 6.6, center: [0, 0]) }
+  case = extrude(body_plan, 6.35)
+  sketch slider_plan on xy(7.1) { outline = rect(3, 2.5, center: [1.6 - 3.2 * slid, 0]) }
+  slider = extrude(slider_plan, 5.1, down: true)
+  // The pins, cut to 2.5 mm.
+  sketch pin_plan on case.top { outline = repeat(rect(0.8, 0.8), at: [[-4.7, 0], [0, 0], [4.7, 0]]) }
+  pins = extrude(pin_plan, 2.5)
+  color pins.sides "#c9ccd1"
+  color slider "#d8dade"
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

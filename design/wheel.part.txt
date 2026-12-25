@@ -1,0 +1,46 @@
+partdown 2
+part "Wheel" {
+  // The axle is Z. The bottom, at z = 0, faces the body, and the top is the outside.
+  material "PETG"
+  color "#f3ead9"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  use horn = part("horn.part")
+  param wheel_d: length = 46.8 in 44..52 "Diameter over the tyre"
+  param tyre_t: length = 3 in 2..4 "O-ring thickness"
+  param width: length = 7 in 6.6..10 "Width"
+  // Room round the servo's horn.
+  param horn_gap: length = 0.15 in 0..0.4 "Room round the horn"
+  let bottom_d = wheel_d - 2 * (tyre_t - 0.05)
+  let rim_d = bottom_d + 2.6
+  // The horn's outer face, measured from the wheel's inner face.
+  let seat_z = 5.3
+  sketch disc_plan on xy { outline = circle(d: rim_d) }
+  disc = extrude(disc_plan, width)
+  soft = chamfer(edges(disc.top + disc.bottom, disc.sides), 0.6)
+  // The groove that the O-ring stretches into.
+  sketch groove_plan on xz { outline = polygon([[bottom_d / 2, 2.6], [bottom_d / 2, 4.4], [rim_d / 2 + 1, 5.9], [rim_d / 2 + 1, 1.1]]) }
+  groove = cut(groove_plan, axis: y)
+  // Room for the round housing on the servo.
+  sketch well_plan on disc.bottom { outline = circle(d: 20.4) }
+  well = cut(well_plan, depth: 1.9)
+  // The pocket that the servo's two-arm horn drops into.
+  sketch horn_plan on disc.bottom {
+    up = slot(from: [0, 0], to: [0, horn.reach / 2 - horn.tip / 2], width: horn.wide + 2 * horn_gap, end_width: horn.tip + 2 * horn_gap)
+    outline = up + mirror(up, across: x) + circle(d: 7.3)
+  }
+  horn_pocket = cut(horn_plan, depth: seat_z)
+  // The hole for the horn's own screw.
+  screw_hole = hole(disc.top, at: [0, 0], d: 2.4, counterbore_d: 5.4, counterbore_depth: width - seat_z - 0.8)
+  // Round holes that make the wheel lighter.
+  sketch hole_plan on xy {
+    h = circle(d: 6.4, center: [14.7, 0])
+    k = h + turn(h, 38 deg) + turn(h, -38 deg)
+    outline = k + turn(k, 180 deg)
+  }
+  holes = cut(hole_plan)
+  frame horn_face = place(origin: [0, 0, seat_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat = place(origin: [0, 0, seat_z + 0.8], z: [0, 0, 1], x: [1, 0, 0])
+  frame tyre_seat = place(origin: [0, 0, 3.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(disc.top, at: [0, 0])
+}
